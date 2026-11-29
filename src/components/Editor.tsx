@@ -167,13 +167,6 @@ export function Editor({ content, onChange, onStatsChange, theme, paragraphSpaci
     };
   }, [editor]);
 
-  // Автофокус при монтировании
-  useEffect(() => {
-    if (editor) {
-      editor.commands.focus();
-    }
-  }, [editor]);
-
   // Звуки печатной машинки при нажатии клавиш
   useEffect(() => {
     if (isSoundEnabled) {

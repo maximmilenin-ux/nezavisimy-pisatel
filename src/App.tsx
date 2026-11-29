@@ -68,6 +68,13 @@ export function App() {
       window.removeEventListener('popstate', syncPageWithLocation);
     };
   }, []);
+
+  useEffect(() => {
+    if (page === 'editor') {
+      editorInstance?.commands.focus();
+    }
+  }, [page, editorInstance]);
+
   const [fontFamily, setFontFamily] = useState<'serif' | 'sans' | 'mono' | null>(() => {
     try {
       const stored = localStorage.getItem('nezavisimy-pisatel-font');

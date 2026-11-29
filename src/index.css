@@ -61,11 +61,6 @@
     @apply placeholder-opacity-60;
   }
 
-  /* TipTap ProseMirror editor base styles */
-  .ProseMirror {
-    outline: none;
-  }
-
   .typewriter-mode .ProseMirror {
     padding-block: 50vh;
   }
@@ -234,4 +229,18 @@
     font-size: 1.35rem;
     line-height: 1.5;
   }
+}
+
+.ProseMirror {
+  outline: none;
+  caret-color: #000000;
+}
+
+[data-theme='light'] .ProseMirror,
+[data-theme='paper'] .ProseMirror {
+  caret-color: #000000;
+}
+
+[data-theme='dark'] .ProseMirror {
+  caret-color: #ffffff;
 }
