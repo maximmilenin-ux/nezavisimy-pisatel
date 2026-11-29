@@ -1,0 +1,237 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    @apply antialiased;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(0, 0, 0, 0.2) transparent;
+    font-size: 16px;
+  }
+
+  body {
+    @apply bg-white text-slate-900;
+    margin: 0;
+    min-height: 100vh;
+    overflow-y: auto;
+    font-size: 16px;
+  }
+
+  #root {
+    min-height: 100vh;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 4px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(0, 0, 0, 0.3);
+  }
+}
+
+@layer components {
+  .landing-page h1,
+  .landing-page h2,
+  .landing-page h3 {
+    text-wrap: balance;
+  }
+
+  .landing-page p {
+    text-wrap: pretty;
+  }
+
+  .editor-textarea {
+    @apply w-full p-0 m-0 outline-none resize-none border-none bg-transparent;
+    @apply text-lg leading-relaxed;
+    @apply placeholder-opacity-60;
+  }
+
+  /* TipTap ProseMirror editor base styles */
+  .ProseMirror {
+    outline: none;
+  }
+
+  .typewriter-mode .ProseMirror {
+    padding-block: 50vh;
+  }
+
+  .prose-editor {
+    outline: none;
+  }
+
+  .prose-editor p {
+    margin: 0;
+  }
+
+  [data-paragraph-spacing='tight'] .prose-editor p {
+    margin-bottom: 0.5em;
+  }
+
+  [data-paragraph-spacing='normal'] .prose-editor p {
+    margin-bottom: 1.25em;
+  }
+
+  [data-paragraph-spacing='airy'] .prose-editor p {
+    margin-bottom: 2em;
+  }
+
+  .prose-editor h1,
+  .prose-editor h2,
+  .prose-editor h3 {
+    @apply font-serif font-bold;
+    margin-top: 1em;
+    margin-bottom: 0.5em;
+    line-height: 1.25;
+  }
+
+  .prose-editor h1 {
+    @apply text-3xl;
+    margin-top: 1.5em;
+    margin-bottom: 0.6em;
+  }
+
+  .prose-editor h2 {
+    @apply text-2xl;
+    margin-top: 1.2em;
+    margin-bottom: 0.45em;
+  }
+
+  .prose-editor h3 {
+    @apply text-xl;
+    margin-top: 1em;
+    margin-bottom: 0.35em;
+  }
+
+  .prose-editor blockquote {
+    @apply border-l-2 border-slate-300 pl-4 italic text-slate-600 my-2;
+  }
+
+  [data-theme='dark'] .prose-editor blockquote {
+    @apply border-slate-600 text-slate-400;
+  }
+
+  .prose-editor ul,
+  .prose-editor ol {
+    margin: 0.5em 0;
+    padding-left: 1.5em;
+  }
+
+  .prose-editor hr {
+    @apply border-t border-slate-200 my-4;
+  }
+
+  [data-theme='dark'] .prose-editor hr {
+    @apply border-slate-700;
+  }
+
+  /* Внутренние отступы контента редактора */
+  .editor-textarea {
+    @apply p-0 m-0 outline-none border-none bg-transparent;
+    @apply text-lg leading-relaxed;
+    min-height: 1em;
+  }
+
+  .editor-textarea p {
+    @apply text-slate-900;
+  }
+
+  [data-theme='dark'] .editor-textarea p {
+    @apply text-slate-100;
+  }
+
+  [data-theme='paper'] .editor-textarea p {
+    @apply text-slate-800;
+  }
+
+  /* Focus mode: hide cursor */
+  [data-focus='true'] {
+    cursor: none !important;
+  }
+
+  [data-focus='true'] * {
+    cursor: none !important;
+  }
+
+  /* Focus mode: dim all paragraphs, highlight active */
+  .focus-mode .ProseMirror > * {
+    opacity: 0.25;
+    transition: opacity 0.25s ease;
+  }
+
+  .focus-mode .ProseMirror > .has-focus {
+    opacity: 1;
+  }
+
+  .focus-mode .ProseMirror > *:hover {
+    opacity: 0.7;
+  }
+
+  .focus-mode .ProseMirror > *:focus,
+  .focus-mode .ProseMirror > *:focus-within {
+    opacity: 1;
+  }
+
+  /* Про-шрифты */
+  .font-antique .ProseMirror,
+  .font-antique .ProseMirror p,
+  .font-antique .ProseMirror h1,
+  .font-antique .ProseMirror h2,
+  .font-antique .ProseMirror h3,
+  .font-antique .ProseMirror blockquote {
+    font-family: 'Georgia', 'Times New Roman', serif !important;
+  }
+
+  .font-sans .ProseMirror,
+  .font-sans .ProseMirror p,
+  .font-sans .ProseMirror h1,
+  .font-sans .ProseMirror h2,
+  .font-sans .ProseMirror h3,
+  .font-sans .ProseMirror blockquote {
+    font-family: 'Segoe UI', 'Inter', system-ui, sans-serif !important;
+  }
+
+  .font-mono .ProseMirror,
+  .font-mono .ProseMirror p,
+  .font-mono .ProseMirror h1,
+  .font-mono .ProseMirror h2,
+  .font-mono .ProseMirror h3,
+  .font-mono .ProseMirror blockquote {
+    font-family: 'Consolas', 'Courier New', monospace !important;
+  }
+
+  /* Размеры шрифта и интерлиньяж внутри редактора */
+  .ProseMirror p {
+    font-size: 1.3125rem;
+    line-height: 1.85;
+  }
+
+  .ProseMirror h1 {
+    font-size: 2rem;
+    line-height: 1.35;
+  }
+
+  .ProseMirror h2 {
+    font-size: 1.6rem;
+    line-height: 1.4;
+  }
+
+  .ProseMirror h3 {
+    font-size: 1.35rem;
+    line-height: 1.5;
+  }
+}

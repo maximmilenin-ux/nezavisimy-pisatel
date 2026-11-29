@@ -1,0 +1,73 @@
+{
+  "name": "nezavisimy-pisatel",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
+    "preview": "vite preview",
+    "electron:dev": "concurrently \"cross-env NODE_ENV=development vite\" \"wait-on http://localhost:3000 && cross-env NODE_ENV=development electron electron/main.cjs\"",
+    "icons:generate": "node scripts/generate-icons.mjs",
+    "electron:build": "npm run icons:generate && npm run build && electron-builder"
+  },
+  "dependencies": {
+    "@tiptap/extension-focus": "^3.35.0",
+    "@tiptap/pm": "^3.35.0",
+    "@tiptap/react": "^3.35.0",
+    "@tiptap/starter-kit": "^3.35.0",
+    "dejavu-fonts-ttf": "^2.37.3",
+    "docx": "^9.16.0",
+    "file-saver": "^2.0.5",
+    "pdfmake": "^0.3.15",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0"
+  },
+  "devDependencies": {
+    "@tiptap/extension-text-align": "^3.35.0",
+    "@types/file-saver": "^2.0.7",
+    "@types/pdfmake": "^0.3.5",
+    "@types/react": "^18.2.0",
+    "@types/react-dom": "^18.2.0",
+    "@vitejs/plugin-react": "^4.2.0",
+    "autoprefixer": "^10.4.16",
+    "concurrently": "^10.0.7",
+    "cross-env": "^10.1.0",
+    "electron": "^45.4.1",
+    "electron-builder": "^26.18.0",
+    "postcss": "^8.4.31",
+    "sharp": "^0.35.6",
+    "tailwindcss": "^3.3.5",
+    "typescript": "^5.2.0",
+    "vite": "^5.0.0",
+    "wait-on": "^9.5.1"
+  },
+  "build": {
+    "appId": "ru.nezavisimy.pisatel",
+    "productName": "Независимый писатель",
+    "directories": {
+      "output": "release"
+    },
+    "artifactName": "Nezavisimy-Pisatel-Setup-${version}.${ext}",
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "public/**/*",
+      "build/**/*"
+    ],
+    "win": {
+      "target": ["nsis"],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico"
+    }
+  }
+}
