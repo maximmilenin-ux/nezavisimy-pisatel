@@ -20,8 +20,7 @@ const FOOTER_COLOR = '#71717A';
 const serifRegularB64 = fs.readFileSync(path.join(fontsDir, 'DejaVuSerif.ttf')).toString('base64');
 const serifBoldB64 = fs.readFileSync(path.join(fontsDir, 'DejaVuSerif-Bold.ttf')).toString('base64');
 
-const nodeModulesDir = path.join(root, 'node_modules', 'dejavu-fonts-ttf', 'ttf');
-const sansRegularB64 = fs.readFileSync(path.join(nodeModulesDir, 'DejaVuSans.ttf')).toString('base64');
+
 
 function buildSvg() {
   return `
@@ -38,12 +37,6 @@ function buildSvg() {
         font-family: 'DejaVuSerif';
         src: url('data:font/ttf;base64,${serifBoldB64}') format('truetype');
         font-weight: 700;
-        font-style: normal;
-      }
-      @font-face {
-        font-family: 'DejaVuSans';
-        src: url('data:font/ttf;base64,${sansRegularB64}') format('truetype');
-        font-weight: 400;
         font-style: normal;
       }
     </style>
@@ -75,7 +68,7 @@ function buildSvg() {
   <line x1="80" y1="495" x2="${WIDTH - 80}" y2="495" stroke="${BORDER_COLOR}" stroke-width="1" />
 
   <!-- Подпись снизу -->
-  <text x="80" y="545" font-family="DejaVuSans" font-size="24" fill="${TEXT_COLOR}">независимыйписатель.рф  •  Онлайн и для Windows</text>
+  <text x="80" y="545" font-family="DejaVuSerif" font-size="24" fill="${TEXT_COLOR}">независимыйписатель.рф  •  Онлайн и на ПК</text>
 </svg>
   `;
 }
