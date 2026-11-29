@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Theme } from '@/types';
+import { BUY_KEY_URL } from '@/utils/constants';
 
 interface ProModalProps {
   isOpen: boolean;
@@ -45,7 +46,8 @@ export function ProModal({
   const handleActivate = () => {
     setError('');
     setSuccess(false);
-    const trimmed = licenseKey.trim();
+    const trimmed = licenseKey.trim().toUpperCase();
+    setLicenseKey(trimmed);
     if (onActivate(trimmed)) {
       setSuccess(true);
       setTimeout(() => {
@@ -57,11 +59,21 @@ export function ProModal({
     }
   };
 
+  const handleKeyChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setLicenseKey(e.target.value.toUpperCase().trim());
+  };
+
   const handleReset = () => {
     onReset();
     setError('');
     setSuccess(false);
     onClose();
+  };
+
+  const handleBuyKey = () => {
+    if (BUY_KEY_URL) {
+      window.open(BUY_KEY_URL, '_blank');
+    }
   };
 
   if (!isOpen) return null;
@@ -125,11 +137,36 @@ export function ProModal({
                 <li key={b}>{b}</li>
               ))}
             </ul>
+
+            <div className="mb-3">
+              <p className="text-xs font-serif font-bold mb-1">
+                Стоимость: <span className="text-lg">390 ₽</span>
+              </p>
+              <p className="text-[10px] font-serif opacity-60">
+                Разовая оплата — доступ навсегда, без подписки.
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleBuyKey}
+              className={`w-full inline-flex min-h-10 items-center justify-center bg-[#18181B] px-4 py-2 text-xs text-[#FAF9F6] transition-colors hover:bg-[#343438] ${
+                isDark ? 'bg-[#FAF9F6] text-[#18181B] hover:bg-white' : ''
+              }`}
+            >
+              Купить ключ за 390 ₽
+            </button>
+
+            <p className="text-[10px] font-serif opacity-60 leading-relaxed mb-3">
+              После оплаты вы сразу получите персональный ключ вида{' '}
+              <span className="font-bold">NP-XXXX-XXXX-XXXX</span>. Введите его ниже для мгновенной активации.
+            </p>
+
             <input
               type="text"
-              placeholder="Лицензионный ключ"
+              placeholder="NP-XXXX-XXXX-XXXX"
               value={licenseKey}
-              onChange={(e) => setLicenseKey(e.target.value)}
+              onChange={handleKeyChange}
               className={`w-full px-2 py-1 text-xs font-serif border ${
                 isDark
                   ? 'bg-slate-800 border-slate-600 text-slate-100 placeholder-slate-500 focus:border-slate-400 focus:outline-none'

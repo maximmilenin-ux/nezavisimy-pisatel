@@ -1,4 +1,5 @@
 import { useState, useCallback } from 'react';
+import { validateProKey } from '@/utils/license';
 
 const PRO_STORAGE_KEY = 'nezavisimy-pisatel-pro';
 
@@ -12,7 +13,7 @@ export function usePro() {
   });
 
   const activate = useCallback((key: string): boolean => {
-    if (key.startsWith('NP-PRO-') && key.length >= 10) {
+    if (validateProKey(key)) {
       setIsPro(true);
       try {
         localStorage.setItem(PRO_STORAGE_KEY, 'true');

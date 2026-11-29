@@ -194,7 +194,7 @@ export function LandingPage({ onOpenEditor, onOpenLicense }: LandingPageProps) {
             <article className="flex flex-col border border-[#18181B] bg-[#18181B] p-7 text-[#FAF9F6] sm:p-9">
               <p className="text-xs uppercase tracking-[0.2em] text-[#c2beb5]">Больше свободы</p>
               <h3 className="mt-5 text-2xl">Независимый писатель Pro</h3>
-              <p className="mt-2 text-sm text-[#c2beb5]">Разовая покупка — навсегда, без подписки</p>
+              <p className="mt-2 text-sm text-[#c2beb5]">390 ₽ — разовая покупка, навсегда, без подписки</p>
               <ul className="mt-8 flex-1 space-y-3 text-sm leading-6 text-[#e2dfd8]">
                 {PRO_FEATURES.map((feature) => (
                   <li key={feature} className="flex gap-3">

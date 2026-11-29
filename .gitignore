@@ -3,3 +3,4 @@ dist
 release
 *.exe
 .DS_Store
+keys.txt
