@@ -244,3 +244,29 @@
 [data-theme='dark'] .ProseMirror {
   caret-color: #ffffff;
 }
+
+.proofreading-repetition {
+  text-decoration: underline wavy #b7791f;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.proofreading-parasite {
+  border-bottom: 1.5px dotted #8b8b8b;
+}
+
+[data-theme='paper'] .proofreading-repetition {
+  text-decoration-color: #9a6b32;
+}
+
+[data-theme='paper'] .proofreading-parasite {
+  border-bottom-color: #8b857a;
+}
+
+[data-theme='dark'] .proofreading-repetition {
+  text-decoration-color: #d5a45f;
+}
+
+[data-theme='dark'] .proofreading-parasite {
+  border-bottom-color: #94a3b8;
+}

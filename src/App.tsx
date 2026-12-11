@@ -1,16 +1,25 @@
-import React, { useCallback, useMemo, useEffect, useRef, useState } from 'react';
+import { useCallback, useMemo, useEffect, useRef, useState } from 'react';
 import type { Editor as TiptapEditor } from '@tiptap/react';
+import type { Node as ProseMirrorNode } from '@tiptap/pm/model';
 import { Theme, THEMES, ParagraphSpacing } from '@/types';
 import { useLocalStorage } from '@/hooks/useLocalStorage';
 import { useFocusMode } from '@/hooks/useFocusMode';
 import { usePro } from '@/hooks/usePro';
 import { LeftPanel } from '@/components/LeftPanel';
 import { Editor } from '@/components/Editor';
-import { WordCount } from '@/components/WordCount';
+import { QuietStats } from '@/components/QuietStats';
 import { MenuTrigger } from '@/components/MenuTrigger';
 import { ProModal } from '@/components/ProModal';
 import { RightPanel } from '@/components/RightPanel';
+import { VersionHistoryModal } from '@/components/VersionHistoryModal';
+import { SessionGoalModal } from '@/components/SessionGoalModal';
+import { SprintControlModal } from '@/components/SprintControlModal';
+import { SprintResultModal } from '@/components/SprintResultModal';
+import { GoalProgressBar } from '@/components/GoalProgressBar';
+import { GoalReachedNotification } from '@/components/GoalReachedNotification';
 import { LandingPage } from '@/components/LandingPage';
+import { useAutosave } from '@/hooks/useAutosave';
+import { useSession } from '@/hooks/useSession';
 import { typewriterSound } from '@/utils/typewriterSound';
 import { russianTypograf } from '@/utils/russianTypograf';
 import { IS_ELECTRON_RUNTIME } from '@/utils/constants';
@@ -21,7 +30,6 @@ export function App() {
   );
   const { state, save } = useLocalStorage();
   const {
-    isFocusMode,
     isTyping,
     startTyping,
   } = useFocusMode({
@@ -32,7 +40,39 @@ export function App() {
   const editorRef = useRef<any>(null);
   const [editorInstance, setEditorInstance] = useState<TiptapEditor | null>(null);
   const { isPro, activate: activatePro, reset: resetPro } = usePro();
+  const [proofreadingEnabled, setProofreadingEnabled] = useState(false);
+  const [proofreadingRepetitionCount, setProofreadingRepetitionCount] = useState(0);
   const [proModalOpen, setProModalOpen] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [statsHovered, setStatsHovered] = useState(false);
+  const [statsPaused, setStatsPaused] = useState(false);
+  const statsPauseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const hasTypedRef = useRef(false);
+  const [versionHistoryOpen, setVersionHistoryOpen] = useState(false);
+  const [pendingDraft, setPendingDraft] = useState<{ content: string; title: string } | null>(null);
+  const [sessionGoalOpen, setSessionGoalOpen] = useState(false);
+  const [sprintOpen, setSprintOpen] = useState(false);
+  const [sprintResultOpen, setSprintResultOpen] = useState(false);
+  const [sprintFinished, setSprintFinished] = useState(false);
+  const [goalReached, setGoalReached] = useState(false);
+  const [goalReachedTarget, setGoalReachedTarget] = useState(0);
+  const [lastSprintDurationMinutes, setLastSprintDurationMinutes] = useState(15);
+
+  const { isSaved, forceSnapshot } = useAutosave({
+    content,
+    onContentRestore: (draftContent, draftTitle) => {
+      setPendingDraft({ content: draftContent, title: draftTitle });
+      save({ content: draftContent });
+    },
+  });
+
+  const { goal, setSessionGoal, resetGoal, wordsWritten, goalProgress, sprint, startSprint, stopSprint, sprintRemainingSeconds, sprintWordsWritten } = useSession({
+    currentWords: state.wordCount,
+  });
+
+  useEffect(() => {
+    if (!isPro) setProofreadingEnabled(false);
+  }, [isPro]);
 
   const openEditor = useCallback(() => {
     if (!IS_ELECTRON_RUNTIME && window.location.hash !== '#editor') {
@@ -85,7 +125,7 @@ export function App() {
   });
 
   const [isSoundEnabled, setIsSoundEnabled] = useState(() => typewriterSound.isEnabled());
-  const [typografTrigger, setTypografTrigger] = useState(0);
+  const [, setTypografTrigger] = useState(0);
   const [typografStatus, setTypografStatus] = useState<null | 'ready'>(null);
 
   useEffect(() => {
@@ -136,7 +176,8 @@ export function App() {
     }, 1500);
   }, [clearMenuTimer]);
 
-  const handleMouseMove = useCallback(() => {
+  const handleMouseMove = useCallback((event: MouseEvent) => {
+    setStatsHovered(event.clientY > window.innerHeight - 80);
     setMenuVisible(true);
     clearMenuTimer();
     if (!isLeftMenuOpen) {
@@ -166,16 +207,26 @@ export function App() {
     }
   }, [clearMenuTimer, isLeftMenuOpen, isTyping, scheduleHideMenu]);
 
+  const clearStatsPauseTimer = useCallback(() => {
+    if (statsPauseTimerRef.current) {
+      clearTimeout(statsPauseTimerRef.current);
+      statsPauseTimerRef.current = null;
+    }
+  }, []);
+
   const handleContentChange = useCallback(
     (newContent: string) => {
+      hasTypedRef.current = true;
       save({
         content: newContent,
       });
       startTyping();
+      clearStatsPauseTimer();
+      setStatsPaused(false);
       setMenuVisible(false);
       setLeftMenuOpen(false);
     },
-    [save, startTyping],
+    [save, startTyping, clearStatsPauseTimer],
   );
 
   const handleStatsChange = useCallback(
@@ -210,6 +261,158 @@ export function App() {
 
   const handleEditorReady = useCallback((editor: TiptapEditor | null) => {
     setEditorInstance(editor);
+    if (pendingDraft && editor) {
+      try {
+        const parsed =
+          pendingDraft.content.trim().startsWith('{')
+            ? JSON.parse(pendingDraft.content)
+            : pendingDraft.content;
+        editor.commands.setContent(parsed);
+      } catch {
+        editor.commands.setContent(pendingDraft.content);
+      }
+      setPendingDraft(null);
+    }
+  }, [pendingDraft]);
+
+  // Тихая панель статистики: показывается после паузы в наборе более 3 секунд
+  // и прячется сразу же, как только пользователь возобновляет печать
+  useEffect(() => {
+    if (!isTyping && hasTypedRef.current) {
+      statsPauseTimerRef.current = setTimeout(() => {
+        statsPauseTimerRef.current = null;
+        setStatsPaused(true);
+      }, 3000);
+    } else if (isTyping) {
+      clearStatsPauseTimer();
+      setStatsPaused(false);
+    }
+    return () => {
+      if (statsPauseTimerRef.current) {
+        clearTimeout(statsPauseTimerRef.current);
+        statsPauseTimerRef.current = null;
+      }
+    };
+  }, [isTyping, clearStatsPauseTimer]);
+
+  const toggleFullscreen = useCallback(() => {
+    if (IS_ELECTRON_RUNTIME) {
+      window.electronAPI?.toggleFullscreen?.();
+    } else if (document.fullscreenElement) {
+      document.exitFullscreen();
+    } else {
+      document.documentElement.requestFullscreen().catch(() => {
+        // Полноэкранный режим недоступен или заблокирован браузером
+      });
+    }
+  }, []);
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'F11' && !IS_ELECTRON_RUNTIME) {
+        event.preventDefault();
+        toggleFullscreen();
+      }
+    };
+    const handleFullscreenChange = () => {
+      setIsFullscreen(!!document.fullscreenElement);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    document.addEventListener('fullscreenchange', handleFullscreenChange);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener('fullscreenchange', handleFullscreenChange);
+    };
+  }, [toggleFullscreen]);
+
+  useEffect(() => {
+    if (!IS_ELECTRON_RUNTIME || !window.electronAPI?.onFullscreenChange) return;
+    const unsubscribe = window.electronAPI.onFullscreenChange((isFull) => {
+      setIsFullscreen(isFull);
+    });
+    return () => unsubscribe();
+  }, []);
+
+  const toggleVersionHistory = useCallback(() => {
+    setVersionHistoryOpen((prev) => !prev);
+  }, []);
+
+  const handleRestoreVersion = useCallback(
+    (contentJson: string) => {
+      forceSnapshot(); // перед откатом текущий текст сохраняется как новый снимок
+      save({ content: contentJson });
+      setPendingDraft(null);
+      editorInstance?.commands.setContent(
+        contentJson.trim().startsWith('{') ? JSON.parse(contentJson) : contentJson,
+      );
+    },
+    [forceSnapshot, save, editorInstance],
+  );
+
+  const handleOpenSessionGoal = useCallback(() => {
+    setSessionGoalOpen(true);
+  }, []);
+
+  const handleOpenSprint = useCallback(() => {
+    setSprintOpen(true);
+  }, []);
+
+  const handleToggleProofreading = useCallback(() => {
+    if (!isPro) {
+      setProModalOpen(true);
+      return;
+    }
+    setProofreadingEnabled((enabled) => !enabled);
+  }, [isPro]);
+
+  const handleProofreadingCountChange = useCallback((count: number) => {
+    setProofreadingRepetitionCount(count);
+  }, []);
+
+  const handleSetSessionGoal = useCallback((targetWords: number) => {
+    setSessionGoal(targetWords);
+    setSessionGoalOpen(false);
+  }, [setSessionGoal]);
+
+  const handleResetSessionGoal = useCallback(() => {
+    resetGoal();
+    setSessionGoalOpen(false);
+  }, [resetGoal]);
+
+  const handleAnotherSprint = useCallback((minutes: number) => {
+    setSprintFinished(false);
+    setSprintResultOpen(false);
+    startSprint(minutes);
+  }, [startSprint]);
+
+  useEffect(() => {
+    // Уведомление о достижении цели показывается только для реально установленной цели (targetWords > 0)
+    if (goal.reached && goal.targetWords !== null && goal.targetWords > 0) {
+      setGoalReached(true);
+      setGoalReachedTarget(goal.targetWords);
+    }
+  }, [goal.reached, goal.targetWords]);
+
+  const handleCloseGoalReached = useCallback(() => {
+    setGoalReached(false);
+  }, []);
+
+  const wasSprintActiveRef = useRef(sprint.active);
+
+  useEffect(() => {
+    // Событие завершения спринта возникает только когда спринт был реально активен (durationSeconds > 0)
+    // и перешёл из активного состояния в неактивное.
+    if (wasSprintActiveRef.current && !sprint.active && sprint.durationSeconds > 0) {
+      setLastSprintDurationMinutes(Math.round(sprint.durationSeconds / 60));
+      setSprintFinished(true);
+      setSprintResultOpen(true);
+    }
+    wasSprintActiveRef.current = sprint.active;
+  }, [sprint.active, sprint.durationSeconds]);
+
+  const handleCloseSprintResult = useCallback(() => {
+    setSprintResultOpen(false);
+    setSprintFinished(false);
   }, []);
 
   const handleFontFamilyChange = useCallback((font: 'serif' | 'sans' | 'mono') => {
@@ -238,7 +441,7 @@ export function App() {
       marks: readonly any[];
     }> = [];
 
-    editor.state.doc.descendants((node, pos) => {
+    editor.state.doc.descendants((node: ProseMirrorNode, pos: number) => {
       if (node.isText) {
         const originalText = node.text ?? '';
         const typographed = russianTypograf(originalText);
@@ -310,6 +513,7 @@ export function App() {
         isVisible={isMenuVisible}
         isOpen={isLeftMenuOpen}
       />
+      <GoalProgressBar progress={goalProgress} active={goal.active} theme={theme} />
       <LeftPanel
         theme={theme}
         onThemeChange={handleThemeChange}
@@ -326,6 +530,15 @@ export function App() {
         onOpenProModal={() => setProModalOpen(true)}
         onOpenHome={openLanding}
         fontFamily={fontFamily}
+        isFullscreen={isFullscreen}
+        onToggleFullscreen={toggleFullscreen}
+        onOpenVersionHistory={toggleVersionHistory}
+        onForceSnapshot={forceSnapshot}
+        onOpenSessionGoal={handleOpenSessionGoal}
+        onOpenSprint={handleOpenSprint}
+        goalActive={goal.active}
+        goalProgress={goalProgress}
+        sprintActive={sprint.active}
       />
       <RightPanel
         theme={theme}
@@ -339,6 +552,8 @@ export function App() {
         onSoundToggle={handleSoundToggle}
         onTypograf={handleTypograf}
         typografStatus={typografStatus}
+        proofreadingEnabled={proofreadingEnabled}
+        onToggleProofreading={handleToggleProofreading}
         editor={editorInstance}
       />
       <Editor
@@ -353,12 +568,23 @@ export function App() {
         onEditorReady={handleEditorReady}
         fontFamily={fontFamily}
         isSoundEnabled={isSoundEnabled}
+        proofreadingEnabled={proofreadingEnabled}
+        onProofreadingCountChange={handleProofreadingCountChange}
       />
-      <WordCount
+      <QuietStats
         wordCount={state.wordCount}
         charCount={state.charCount}
         charCountNoSpaces={state.charCountNoSpaces}
-        isVisible={isMenuVisible}
+        theme={theme}
+        isVisible={statsHovered || statsPaused}
+        isSaved={isSaved}
+        goalActive={goal.active}
+        goalWritten={wordsWritten}
+        goalTarget={goal.targetWords}
+        sprintActive={sprint.active}
+        sprintRemainingSeconds={sprintRemainingSeconds}
+        proofreadingActive={proofreadingEnabled}
+        proofreadingRepetitionCount={proofreadingRepetitionCount}
       />
       <ProModal
         isOpen={proModalOpen}
@@ -367,6 +593,42 @@ export function App() {
         theme={theme}
         onActivate={activatePro}
         onReset={resetPro}
+      />
+      <VersionHistoryModal
+        isOpen={versionHistoryOpen}
+        onClose={() => setVersionHistoryOpen(false)}
+        theme={theme}
+        onRestore={handleRestoreVersion}
+      />
+      <SessionGoalModal
+        isOpen={sessionGoalOpen}
+        onClose={() => setSessionGoalOpen(false)}
+        theme={theme}
+        onSetGoal={handleSetSessionGoal}
+        onReset={handleResetSessionGoal}
+      />
+      <SprintControlModal
+        isOpen={sprintOpen}
+        onClose={() => setSprintOpen(false)}
+        theme={theme}
+        isActive={sprint.active}
+        remainingSeconds={sprintRemainingSeconds}
+        onStart={startSprint}
+        onStop={stopSprint}
+      />
+      <SprintResultModal
+        isOpen={sprintResultOpen && sprintFinished}
+        onClose={handleCloseSprintResult}
+        theme={theme}
+        wordsWritten={sprintWordsWritten}
+        durationMinutes={lastSprintDurationMinutes}
+        onAnotherSprint={handleAnotherSprint}
+      />
+      <GoalReachedNotification
+        isOpen={goalReached}
+        onClose={handleCloseGoalReached}
+        theme={theme}
+        targetWords={goalReachedTarget}
       />
     </div>
   );

@@ -49,3 +49,9 @@ export function generateRandomBlock(): string {
   }
   return result;
 }
+
+export function clearLicense(): void {
+  try {
+    localStorage.removeItem('nezavisimy-pisatel-pro');
+  } catch {}
+}

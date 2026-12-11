@@ -4,6 +4,8 @@ import { ThemeToggle } from './ThemeToggle';
 import { APP_TITLE, IS_ELECTRON_RUNTIME, WINDOWS_DOWNLOAD_URL } from '@/utils/constants';
 import { exportToDocx } from '@/utils/docxExport';
 import { exportToPdf } from '@/utils/pdfExport';
+import { exportToFb2 } from '@/utils/ebookExport';
+import { exportToEpub } from '@/utils/ebookExport';
 
 const SPACING_LABELS: Record<ParagraphSpacing, string> = {
   tight: 'Плотно',
@@ -27,6 +29,15 @@ interface LeftPanelProps {
   onOpenProModal: () => void;
   onOpenHome: () => void;
   fontFamily: 'serif' | 'sans' | 'mono' | null;
+  isFullscreen: boolean;
+  onToggleFullscreen: () => void;
+  onOpenVersionHistory: () => void;
+  onForceSnapshot: () => void;
+  onOpenSessionGoal: () => void;
+  onOpenSprint: () => void;
+  goalActive: boolean;
+  goalProgress: number;
+  sprintActive: boolean;
 }
 
 export function LeftPanel({
@@ -45,6 +56,15 @@ export function LeftPanel({
   onOpenProModal,
   onOpenHome,
   fontFamily,
+  isFullscreen,
+  onToggleFullscreen,
+  onOpenVersionHistory,
+  onForceSnapshot,
+  onOpenSessionGoal,
+  onOpenSprint,
+  goalActive,
+  goalProgress,
+  sprintActive,
 }: LeftPanelProps) {
   const spacings: ParagraphSpacing[] = ['tight', 'normal', 'airy'];
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -106,6 +126,9 @@ export function LeftPanel({
     const file = event.target.files?.[0];
     if (!file) return;
     const reader = new FileReader();
+    // Перед открытием файла с диска сохраняем текущий текст как снимок версии,
+    // чтобы случайно не затереть несохранённую работу
+    onForceSnapshot();
     reader.onload = (event) => {
       const text = (event.target?.result as string) ?? '';
       const html = text.split('\n').map((line) => `<p>${escapeHtml(line)}</p>`).join('');
@@ -190,6 +213,18 @@ export function LeftPanel({
     await exportToPdf(JSON.stringify(json), paragraphSpacing, docTitle, fontFamily);
   };
 
+  const handleSaveFb2 = () => {
+    if (!editor) return;
+    const docTitle = editor.getText().trim().split('\n')[0] || 'document';
+    exportToFb2(editor, docTitle);
+  };
+
+  const handleSaveEpub = async () => {
+    if (!editor) return;
+    const docTitle = editor.getText().trim().split('\n')[0] || 'document';
+    await exportToEpub(editor, docTitle);
+  };
+
   return (
     <aside
       ref={panelRef}
@@ -247,6 +282,22 @@ export function LeftPanel({
           >
             .pdf <span className="ml-1 text-[10px] opacity-60">Pro</span>
           </button>
+          <span className="text-sm opacity-40">·</span>
+          <button
+            type="button"
+            onClick={() => (isPro ? handleSaveEpub() : onOpenProModal())}
+            className={itemClass}
+          >
+            .epub <span className="ml-1 text-[10px] opacity-60">Pro</span>
+          </button>
+          <span className="text-sm opacity-40">·</span>
+          <button
+            type="button"
+            onClick={() => (isPro ? handleSaveFb2() : onOpenProModal())}
+            className={itemClass}
+          >
+            .fb2 <span className="ml-1 text-[10px] opacity-60">Pro</span>
+          </button>
         </div>
         <input
           type="file"
@@ -255,6 +306,13 @@ export function LeftPanel({
           ref={fileInputRef}
           onChange={handleFileChange}
         />
+        <button
+          type="button"
+          onClick={onOpenVersionHistory}
+          className={`border-t pt-3 ${theme === 'dark' ? 'border-slate-700' : 'border-slate-200/80'} ${itemClass} w-full`}
+        >
+          История версий
+        </button>
       </section>
 
       <section className={`flex flex-col gap-2 border-t pt-3 ${theme === 'dark' ? 'border-slate-700' : 'border-slate-200/80'}`}>
@@ -303,6 +361,37 @@ export function LeftPanel({
         >
           <span>Печатная машинка</span>
           <span>{typewriterMode ? 'Вкл' : 'Выкл'}</span>
+        </button>
+        <button
+          type="button"
+          onClick={onToggleFullscreen}
+          aria-pressed={isFullscreen}
+          className={`${toggleClass} ${isFullscreen ? `${selectedItem} pb-1` : ''}`}
+        >
+          <span>Во весь экран</span>
+          <span>{isFullscreen ? 'Вкл' : 'Выкл'}</span>
+        </button>
+      </section>
+
+      <section className={`flex flex-col gap-1 border-t pt-3 ${theme === 'dark' ? 'border-slate-700' : 'border-slate-200/80'}`}>
+        <span className={`${sectionLabel} mb-1`}>Цели</span>
+        <button
+          type="button"
+          onClick={onOpenSessionGoal}
+          aria-pressed={goalActive}
+          className={`${toggleClass} ${goalActive ? `${selectedItem} pb-1` : ''}`}
+        >
+          <span>Цель на сессию</span>
+          <span>{goalActive ? `${Math.round(goalProgress)}%` : '—'}</span>
+        </button>
+        <button
+          type="button"
+          onClick={onOpenSprint}
+          aria-pressed={sprintActive}
+          className={`${toggleClass} ${sprintActive ? `${selectedItem} pb-1` : ''}`}
+        >
+          <span>Писательский спринт</span>
+          <span>{sprintActive ? 'Активен' : '—'}</span>
         </button>
       </section>
 

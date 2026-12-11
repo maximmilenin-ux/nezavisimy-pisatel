@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { validateProKey } from '@/utils/license';
+import { clearLicense, validateProKey } from '@/utils/license';
 
 const PRO_STORAGE_KEY = 'nezavisimy-pisatel-pro';
 
@@ -25,9 +25,7 @@ export function usePro() {
 
   const reset = useCallback(() => {
     setIsPro(false);
-    try {
-      localStorage.removeItem(PRO_STORAGE_KEY);
-    } catch {}
+    clearLicense();
   }, []);
 
   return { isPro, activate, reset };

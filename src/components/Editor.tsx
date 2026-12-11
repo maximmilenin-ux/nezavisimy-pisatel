@@ -4,6 +4,7 @@ import type { Editor as TiptapEditor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import Focus from '@tiptap/extension-focus';
 import TextAlign from '@tiptap/extension-text-align';
+import { Proofreading, proofreadingPluginKey } from '@/extensions/proofreading';
 import { BubbleMenuEditor } from './BubbleMenu';
 import { typewriterSound } from '@/utils/typewriterSound';
 import { ParagraphSpacing } from '@/types';
@@ -18,8 +19,10 @@ interface EditorProps {
   typewriterMode: boolean;
   editorRef: React.MutableRefObject<any> | null;
   onEditorReady: (editor: TiptapEditor | null) => void;
-  fontFamily?: string;
+  fontFamily?: 'serif' | 'sans' | 'mono' | null;
   isSoundEnabled?: boolean;
+  proofreadingEnabled: boolean;
+  onProofreadingCountChange: (count: number) => void;
 }
 
 function isKeyboardEdit(inputType: string): boolean {
@@ -34,7 +37,7 @@ function isKeyboardEdit(inputType: string): boolean {
   );
 }
 
-export function Editor({ content, onChange, onStatsChange, theme, paragraphSpacing, focusMode, typewriterMode, editorRef: editorInstanceRef, onEditorReady, fontFamily, isSoundEnabled }: EditorProps) {
+export function Editor({ content, onChange, onStatsChange, theme, paragraphSpacing, focusMode, typewriterMode, editorRef: editorInstanceRef, onEditorReady, fontFamily, isSoundEnabled, proofreadingEnabled, onProofreadingCountChange }: EditorProps) {
   const editorRef = useRef<HTMLDivElement>(null);
   const typewriterModeRef = useRef(typewriterMode);
   const pendingKeyboardEditRef = useRef(false);
@@ -48,6 +51,7 @@ export function Editor({ content, onChange, onStatsChange, theme, paragraphSpaci
       StarterKit.configure({ heading: { levels: [1, 2, 3] } }),
       Focus.configure({ className: 'has-focus', mode: 'shallowest' }),
       TextAlign.configure({ types: ['heading', 'paragraph'] }),
+      Proofreading,
     ],
     content,
     editorProps: {
@@ -65,6 +69,7 @@ export function Editor({ content, onChange, onStatsChange, theme, paragraphSpaci
       const chars = text.length;
       const charsNoSpaces = text.replace(/\s/g, '').length;
       onStatsChange({ words, chars, charsNoSpaces });
+      onProofreadingCountChange(proofreadingPluginKey.getState(editor.state)?.repetitionCount ?? 0);
     },
     onUpdate: ({ editor }) => {
       const json = editor.getJSON();
@@ -74,6 +79,7 @@ export function Editor({ content, onChange, onStatsChange, theme, paragraphSpaci
       const chars = plainText.length;
       const charsNoSpaces = plainText.replace(/\s/g, '').length;
       onStatsChange({ words, chars, charsNoSpaces });
+      onProofreadingCountChange(proofreadingPluginKey.getState(editor.state)?.repetitionCount ?? 0);
 
       if (pendingKeyboardEditRef.current) {
         pendingKeyboardEditRef.current = false;
@@ -112,6 +118,17 @@ export function Editor({ content, onChange, onStatsChange, theme, paragraphSpaci
   useEffect(() => {
     typewriterModeRef.current = typewriterMode;
   }, [typewriterMode]);
+
+  useEffect(() => {
+    if (!editor) return;
+    const pluginState = proofreadingPluginKey.getState(editor.state);
+    if (pluginState?.enabled !== proofreadingEnabled) {
+      editor.view.dispatch(editor.state.tr.setMeta(proofreadingPluginKey, proofreadingEnabled));
+    }
+    onProofreadingCountChange(
+      proofreadingEnabled ? proofreadingPluginKey.getState(editor.state)?.repetitionCount ?? 0 : 0,
+    );
+  }, [editor, proofreadingEnabled, onProofreadingCountChange]);
 
   useEffect(() => {
     if (!editor) return;

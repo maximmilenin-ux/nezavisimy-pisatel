@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Clean-param: utm_source&utm_medium&utm_campaign&utm_content&utm_term /
 
 Sitemap: https://xn--80aafkdijaajzhg0b0afs0n1a.xn--p1ai/sitemap.xml

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+﻿import { useEffect, useState } from 'react';
 import { BUY_KEY_URL, WINDOWS_DOWNLOAD_URL } from '@/utils/constants';
 
 interface LandingPageProps {
@@ -30,6 +30,7 @@ const FREE_FEATURES = [
   'Режим фокуса и\u00A0печатная машинка',
   'Содержание книги',
   'Открытие и\u00A0сохранение .txt и\u00A0.md',
+  'Цель на сессию и\u00A0писательский спринт',
 ];
 
 const PRO_FEATURES = [
@@ -37,7 +38,8 @@ const PRO_FEATURES = [
   'Выравнивание текста',
   'Живые звуки печатной машинки',
   'Русский типограф',
-  'Экспорт в\u00A0Word и\u00A0PDF с\u00A0сохранением шрифта',
+  '\u042d\u043a\u0441\u043f\u043e\u0440\u0442 \u00A0Word, PDF, EPUB \u00A0\u0424\u04112 \u00A0\u0441 \u0441\u043e\u0445\u0440\u0430\u043d\u0435\u043d\u0438\u0435\u043c \u0448\u0440\u0438\u0444\u0442\u0430',
+  'Режим редактуры: подсветка повторов и канцеляризмов',
 ];
 
 export function LandingPage({ onOpenEditor, onOpenLicense }: LandingPageProps) {
@@ -208,7 +210,7 @@ export function LandingPage({ onOpenEditor, onOpenLicense }: LandingPageProps) {
                   <a
                     href={BUY_KEY_URL}
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
                     className="inline-flex min-h-12 items-center justify-center bg-[#FAF9F6] px-5 py-3 text-sm text-[#18181B] transition-colors hover:bg-white"
                   >
                     Купить лицензионный ключ
@@ -230,6 +232,10 @@ export function LandingPage({ onOpenEditor, onOpenLicense }: LandingPageProps) {
                   У меня уже есть ключ
                 </button>
               </div>
+              <p className="mt-4 text-[10px] text-[#c2beb5] leading-relaxed">
+                Оплата картой РФ или через СБП на Boosty — лицензионный ключ
+                отправляется в личные сообщения сразу после оплаты.
+              </p>
             </article>
           </div>
         </section>
@@ -238,7 +244,7 @@ export function LandingPage({ onOpenEditor, onOpenLicense }: LandingPageProps) {
       <footer className="border-t border-[#e7e3da]">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-7 text-xs text-[#77736c] lg:px-10">
           <span>© 2026 Независимый писатель</span>
-          <span>v1.0.0</span>
+          <span>v1.1.0</span>
           <a href="#editor" onClick={onOpenEditor} className="text-[#18181B] hover:opacity-60">
             Открыть редактор
           </a>
@@ -287,3 +293,4 @@ export function LandingPage({ onOpenEditor, onOpenLicense }: LandingPageProps) {
     </div>
   );
 }
+

@@ -16,7 +16,8 @@ const PRO_BENEFITS = [
   'Настройка выравнивания текста',
   'Живые звуки печатной машинки',
   'Русский типограф',
-  'Экспорт в Word (.docx) и PDF (.pdf) с сохранением шрифта',
+  'Экспорт в Word (.docx), PDF (.pdf), EPUB (.epub) и FB2 (.fb2)',
+  'Режим редактуры: подсветка повторов и канцеляризмов',
 ];
 
 export function ProModal({
@@ -31,6 +32,9 @@ export function ProModal({
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(false);
   const isDark = theme === 'dark';
+  const purchaseButtonStyle = isDark
+    ? 'bg-[#FAF9F6] text-[#18181B] hover:bg-white'
+    : 'bg-[#18181B] text-[#FAF9F6] hover:bg-[#343438]';
 
   // Закрытие по клавише Escape
   useEffect(() => {
@@ -72,7 +76,7 @@ export function ProModal({
 
   const handleBuyKey = () => {
     if (BUY_KEY_URL) {
-      window.open(BUY_KEY_URL, '_blank');
+      window.open(BUY_KEY_URL, '_blank', 'noopener,noreferrer');
     }
   };
 
@@ -115,7 +119,7 @@ export function ProModal({
                 isDark ? 'text-slate-400 hover:text-slate-300' : 'text-slate-400 hover:text-slate-600'
               }`}
             >
-              Сбросить лицензию
+              Деактивировать ключ на этом устройстве
             </button>
             <button
               type="button"
@@ -150,12 +154,15 @@ export function ProModal({
             <button
               type="button"
               onClick={handleBuyKey}
-              className={`w-full inline-flex min-h-10 items-center justify-center bg-[#18181B] px-4 py-2 text-xs text-[#FAF9F6] transition-colors hover:bg-[#343438] ${
-                isDark ? 'bg-[#FAF9F6] text-[#18181B] hover:bg-white' : ''
-              }`}
+              className={`w-full inline-flex min-h-10 items-center justify-center px-4 py-2 text-xs transition-colors ${purchaseButtonStyle}`}
             >
               Купить ключ за 390 ₽
             </button>
+
+            <p className="text-[10px] font-serif opacity-60 leading-relaxed mb-3">
+              Оплата картой РФ или через СБП на Boosty — лицензионный ключ
+              отправляется в личные сообщения сразу после оплаты.
+            </p>
 
             <p className="text-[10px] font-serif opacity-60 leading-relaxed mb-3">
               После оплаты вы сразу получите персональный ключ вида{' '}

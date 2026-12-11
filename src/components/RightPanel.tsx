@@ -25,6 +25,8 @@ interface RightPanelProps {
   onSoundToggle: () => void;
   onTypograf: () => void;
   typografStatus: null | 'ready';
+  proofreadingEnabled: boolean;
+  onToggleProofreading: () => void;
 }
 
 const FONT_OPTIONS: Array<{ value: FontFamily; label: string }> = [
@@ -53,6 +55,8 @@ export function RightPanel({
   onSoundToggle,
   onTypograf,
   typografStatus,
+  proofreadingEnabled,
+  onToggleProofreading,
 }: RightPanelProps) {
   const isDark = theme === 'dark';
   const [openPopover, setOpenPopover] = useState<Popover>(null);
@@ -148,6 +152,20 @@ export function RightPanel({
     setOpenPopover((current) => (current === 'tools' ? null : 'tools'));
   };
 
+  const handleProofreadingClick = () => {
+    if (!isPro) {
+      setOpenPopover(null);
+      onOpenProModal();
+      return;
+    }
+    onToggleProofreading();
+  };
+
+  const handleLicenseClick = () => {
+    setOpenPopover(null);
+    onOpenProModal();
+  };
+
   const handleHeadingClick = (heading: HeadingEntry) => {
     if (!editor) return;
 
@@ -237,6 +255,28 @@ export function RightPanel({
               {typografStatus === 'ready' && (
                 <span className="px-2 pt-1 text-[10px] font-serif opacity-60">Готово</span>
               )}
+
+              <span className={`${sectionLabel} mt-3 block`}>Редактура</span>
+              <button
+                type="button"
+                onClick={handleProofreadingClick}
+                aria-pressed={proofreadingEnabled}
+                className={`${buttonBase} ${
+                  proofreadingEnabled
+                    ? `${buttonText} border-b-2 border-slate-500 pb-1`
+                    : buttonText
+                }`}
+              >
+                Редактура и повторы: {proofreadingEnabled ? 'Вкл' : 'Выкл'}
+              </button>
+
+              <button
+                type="button"
+                onClick={handleLicenseClick}
+                className={`${buttonBase} mt-3 border-t pt-2 ${buttonText}`}
+              >
+                Статус лицензии Pro
+              </button>
             </div>
           )}
         </div>
