@@ -243,7 +243,7 @@ export function LandingPage({ onOpenEditor, onOpenLicense }: LandingPageProps) {
 
       <footer className="border-t border-[#e7e3da]">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-7 text-xs text-[#77736c] lg:px-10">
-          <span>© 2026 Независимый писатель</span>
+          <span>© 2026 Независимый писатель · независимыйписатель.рф</span>
           <span>v1.1.0</span>
           <a href="#editor" onClick={onOpenEditor} className="text-[#18181B] hover:opacity-60">
             Открыть редактор

@@ -1,7 +1,6 @@
-const { app, BrowserWindow, ipcMain, globalShortcut } = require('electron');
+const { app, BrowserWindow, ipcMain } = require('electron');
 const path = require('path');
 const fs = require('fs');
-const { autoUpdater } = require('electron-updater');
 
 let mainWindow = null;
 
@@ -39,18 +38,6 @@ function createWindow() {
     mainWindow.loadURL('http://localhost:3000');
   }
 
-  mainWindow.on('focus', () => {
-    globalShortcut.register('F11', () => {
-      if (mainWindow) {
-        mainWindow.setFullScreen(!mainWindow.isFullScreen());
-      }
-    });
-  });
-
-  mainWindow.on('blur', () => {
-    globalShortcut.unregister('F11');
-  });
-
   mainWindow.on('enter-full-screen', () => {
     if (mainWindow) {
       mainWindow.webContents.send('fullscreen-changed', true);
@@ -63,8 +50,14 @@ function createWindow() {
     }
   });
 
+  mainWindow.webContents.on('before-input-event', (event, input) => {
+    if (input.key === 'F11' && input.type === 'keyDown') {
+      event.preventDefault();
+      mainWindow.setFullScreen(!mainWindow.isFullScreen());
+    }
+  });
+
   mainWindow.on('closed', () => {
-    globalShortcut.unregister('F11');
     mainWindow = null;
   });
 }
@@ -72,12 +65,13 @@ function createWindow() {
 app.whenReady().then(() => {
   createWindow();
 
-  if (app.isPackaged) {
-    try {
+  try {
+    const { autoUpdater } = require('electron-updater');
+    if (app.isPackaged) {
       autoUpdater.checkForUpdatesAndNotify();
-    } catch (e) {
-      console.warn('Auto-updater check failed', e);
     }
+  } catch (e) {
+    console.error('AutoUpdater error:', e);
   }
 
   app.on('activate', () => {
@@ -87,11 +81,15 @@ app.whenReady().then(() => {
   });
 });
 
-ipcMain.on('toggle-fullscreen', () => {
-  if (mainWindow) {
-    mainWindow.setFullScreen(!mainWindow.isFullScreen());
-  }
-});
+const toggleFullscreen = () => {
+  if (!mainWindow || mainWindow.isDestroyed()) return false;
+  const next = !mainWindow.isFullScreen();
+  mainWindow.setFullScreen(next);
+  return next;
+};
+
+ipcMain.handle('toggle-fullscreen', toggleFullscreen);
+ipcMain.on('toggle-fullscreen', toggleFullscreen);
 
 ipcMain.handle('save-draft-backup', (_, content, title) => {
   try {

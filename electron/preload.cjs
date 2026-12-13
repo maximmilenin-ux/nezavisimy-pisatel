@@ -1,11 +1,9 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('electronAPI', {
-  toggleFullscreen: () => {
-    ipcRenderer.send('toggle-fullscreen');
-  },
+  toggleFullscreen: () => ipcRenderer.invoke('toggle-fullscreen'),
   onFullscreenChange: (callback) => {
-    const handler = (_event, isFullscreen: boolean) => {
+    const handler = (_event, isFullscreen) => {
       callback(isFullscreen);
     };
     ipcRenderer.on('fullscreen-changed', handler);

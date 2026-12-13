@@ -15,6 +15,7 @@ import { VersionHistoryModal } from '@/components/VersionHistoryModal';
 import { SessionGoalModal } from '@/components/SessionGoalModal';
 import { SprintControlModal } from '@/components/SprintControlModal';
 import { SprintResultModal } from '@/components/SprintResultModal';
+import { HelpModal } from '@/components/HelpModal';
 import { GoalProgressBar } from '@/components/GoalProgressBar';
 import { GoalReachedNotification } from '@/components/GoalReachedNotification';
 import { LandingPage } from '@/components/LandingPage';
@@ -54,6 +55,7 @@ export function App() {
   const [sprintOpen, setSprintOpen] = useState(false);
   const [sprintResultOpen, setSprintResultOpen] = useState(false);
   const [sprintFinished, setSprintFinished] = useState(false);
+  const [helpModalOpen, setHelpModalOpen] = useState(false);
   const [goalReached, setGoalReached] = useState(false);
   const [goalReachedTarget, setGoalReachedTarget] = useState(0);
   const [lastSprintDurationMinutes, setLastSprintDurationMinutes] = useState(15);
@@ -295,15 +297,20 @@ export function App() {
     };
   }, [isTyping, clearStatsPauseTimer]);
 
-  const toggleFullscreen = useCallback(() => {
-    if (IS_ELECTRON_RUNTIME) {
-      window.electronAPI?.toggleFullscreen?.();
+  const toggleFullscreen = useCallback(async () => {
+    if (window.electronAPI?.toggleFullscreen) {
+      const isFullscreen = await window.electronAPI.toggleFullscreen();
+      setIsFullscreen(isFullscreen);
     } else if (document.fullscreenElement) {
-      document.exitFullscreen();
+      await document.exitFullscreen();
+      setIsFullscreen(false);
     } else {
-      document.documentElement.requestFullscreen().catch(() => {
-        // Полноэкранный режим недоступен или заблокирован браузером
-      });
+      try {
+        await document.documentElement.requestFullscreen();
+        setIsFullscreen(true);
+      } catch (error) {
+        console.warn('Unable to enter fullscreen:', error);
+      }
     }
   }, []);
 
@@ -355,6 +362,10 @@ export function App() {
 
   const handleOpenSprint = useCallback(() => {
     setSprintOpen(true);
+  }, []);
+
+  const handleOpenHelp = useCallback(() => {
+    setHelpModalOpen(true);
   }, []);
 
   const handleToggleProofreading = useCallback(() => {
@@ -536,6 +547,7 @@ export function App() {
         onForceSnapshot={forceSnapshot}
         onOpenSessionGoal={handleOpenSessionGoal}
         onOpenSprint={handleOpenSprint}
+        onOpenHelp={handleOpenHelp}
         goalActive={goal.active}
         goalProgress={goalProgress}
         sprintActive={sprint.active}
@@ -629,6 +641,11 @@ export function App() {
         onClose={handleCloseGoalReached}
         theme={theme}
         targetWords={goalReachedTarget}
+      />
+      <HelpModal
+        isOpen={helpModalOpen}
+        onClose={() => setHelpModalOpen(false)}
+        theme={theme}
       />
     </div>
   );

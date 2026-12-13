@@ -30,11 +30,12 @@ interface LeftPanelProps {
   onOpenHome: () => void;
   fontFamily: 'serif' | 'sans' | 'mono' | null;
   isFullscreen: boolean;
-  onToggleFullscreen: () => void;
+  onToggleFullscreen: () => Promise<void>;
   onOpenVersionHistory: () => void;
   onForceSnapshot: () => void;
   onOpenSessionGoal: () => void;
   onOpenSprint: () => void;
+  onOpenHelp: () => void;
   goalActive: boolean;
   goalProgress: number;
   sprintActive: boolean;
@@ -62,6 +63,7 @@ export function LeftPanel({
   onForceSnapshot,
   onOpenSessionGoal,
   onOpenSprint,
+  onOpenHelp,
   goalActive,
   goalProgress,
   sprintActive,
@@ -364,7 +366,7 @@ export function LeftPanel({
         </button>
         <button
           type="button"
-          onClick={onToggleFullscreen}
+          onClick={() => void onToggleFullscreen()}
           aria-pressed={isFullscreen}
           className={`${toggleClass} ${isFullscreen ? `${selectedItem} pb-1` : ''}`}
         >
@@ -406,6 +408,19 @@ export function LeftPanel({
           Скачать для Windows (.exe)
         </a>
       )}
+
+      <section className={`flex flex-col gap-1 border-t pt-3 ${
+        theme === 'dark' ? 'border-slate-700' : 'border-slate-200/80'
+      }`}>
+        <button
+          type="button"
+          onClick={onOpenHelp}
+          className={`${toggleClass}`}
+        >
+          <span>Справка и FAQ</span>
+          <span>—</span>
+        </button>
+      </section>
     </aside>
   );
 }
