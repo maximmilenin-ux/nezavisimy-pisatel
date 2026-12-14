@@ -38,26 +38,36 @@ const PRO_FEATURES = [
   'Выравнивание текста',
   'Живые звуки печатной машинки',
   'Русский типограф',
-  '\u042d\u043a\u0441\u043f\u043e\u0440\u0442 \u00A0Word, PDF, EPUB \u00A0\u0424\u04112 \u00A0\u0441 \u0441\u043e\u0445\u0440\u0430\u043d\u0435\u043d\u0438\u0435\u043c \u0448\u0440\u0438\u0444\u0442\u0430',
+  'Экспорт в Word (.docx), PDF, EPUB и FB2 с сохранением кириллических шрифтов',
   'Режим редактуры: подсветка повторов и канцеляризмов',
 ];
 
 export function LandingPage({ onOpenEditor, onOpenLicense }: LandingPageProps) {
   const [purchaseDialogOpen, setPurchaseDialogOpen] = useState(false);
+  const [licenseDialogOpen, setLicenseDialogOpen] = useState(false);
+  const [demoTheme, setDemoTheme] = useState<'light' | 'paper' | 'dark'>('paper');
+  const [demoPro, setDemoPro] = useState(false);
 
   useEffect(() => {
-    if (!purchaseDialogOpen) return;
+    if (!purchaseDialogOpen && !licenseDialogOpen) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setPurchaseDialogOpen(false);
+      if (event.key === 'Escape') {
+        setPurchaseDialogOpen(false);
+        setLicenseDialogOpen(false);
+      }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [purchaseDialogOpen]);
+  }, [purchaseDialogOpen, licenseDialogOpen]);
 
   const openLicense = () => {
     setPurchaseDialogOpen(false);
     onOpenLicense();
+  };
+
+  const openLicenseDialog = () => {
+    setLicenseDialogOpen(true);
   };
 
   return (
@@ -94,15 +104,14 @@ export function LandingPage({ onOpenEditor, onOpenLicense }: LandingPageProps) {
       <main>
         <section id="home" className="mx-auto grid min-h-[min(760px,85vh)] max-w-7xl items-center gap-16 px-6 py-20 lg:grid-cols-[1.15fr_0.85fr] lg:px-10 lg:py-28">
           <div className="max-w-3xl">
-            <p className="mb-8 text-xs uppercase tracking-[0.24em] text-[#77736c]">
-              Пространство для слова
-            </p>
-            <h1 className="max-w-3xl text-5xl leading-[1.02] tracking-[-0.045em] sm:text-6xl lg:text-7xl xl:text-[5.5rem]">
-              Текст и ничего лишнего.
+            <h1 className="max-w-3xl text-3xl md:text-4xl lg:text-5xl leading-tight tracking-tight">
+              Минималистичный текстовый редактор для писателей и сценаристов
             </h1>
-            <p className="mt-8 max-w-2xl text-lg leading-8 text-[#55524d] sm:text-xl sm:leading-9">
-              Минималистичный редактор для писателей, сценаристов и тех, кто работает со словом. Без 
-              отвлекающих панелей, рекламы и обязательных облаков — ваши тексты принадлежат только вам.
+            <p className="mt-6 max-w-2xl text-lg leading-8 text-[#55524d] sm:text-xl sm:leading-9">
+              Пространство для слова. Текст и ничего лишнего.
+            </p>
+            <p className="mt-6 max-w-2xl text-lg leading-8 text-[#55524d] sm:text-xl sm:leading-9">
+              Минималистичный редактор для писателей, сценаристов и тех, кто работает со словом. Без отвлекающих панелей, рекламы и обязательных облаков — ваши тексты принадлежат только вам.
             </p>
             <div className="mt-10 flex flex-wrap items-center gap-4">
               <a
@@ -128,17 +137,33 @@ export function LandingPage({ onOpenEditor, onOpenLicense }: LandingPageProps) {
 
           <div className="relative mx-auto w-full max-w-md lg:justify-self-end">
             <div className="absolute -left-5 -top-5 h-full w-full border border-[#ded9cf]" />
-            <div className="relative bg-[#f1eee7] px-8 py-10 sm:px-12 sm:py-14">
-              <p className="text-[10px] uppercase tracking-[0.24em] text-[#77736c]">Фрагмент рукописи</p>
-              <div className="my-8 h-px w-12 bg-[#9e998f]" />
-              <h2 className="text-3xl leading-tight">Глава первая</h2>
-              <p className="mt-6 text-base leading-7 text-[#55524d]">
-                Утро начиналось с тишины. На чистом листе оставалось место для первой строки, и этого
-                было достаточно.
-              </p>
-              <div className="mt-10 flex items-center justify-between border-t border-[#ded9cf] pt-4 text-xs text-[#77736c]">
-                <span>Без лишнего</span>
-                <span>01</span>
+            <div className="relative">
+              <p className="mb-3 text-[10px] uppercase tracking-[0.24em] text-[#77736c]">Фрагмент рукописи</p>
+              <div className="flex flex-wrap items-center gap-2 mb-4">
+                {['light', 'paper', 'dark'].map((t) => (
+                  <button key={t} type="button" onClick={() => setDemoTheme(t)}
+                    className={`text-xs font-serif px-2 py-1 uppercase tracking-widest transition-colors border-b-1 border-transparent ${demoTheme === t ? 'border-b-[#18181B] pb-1 text-[#18181B]' : demoTheme === 'dark' ? 'text-slate-400 hover:text-[#18181B]' : 'text-slate-400 hover:text-[#18181B]'}`}
+                  >{t === 'light' ? 'Светлая' : t === 'paper' ? 'Бумага' : 'Тёмная'}</button>
+                ))}
+                  <button type="button" onClick={() => setDemoPro((prev) => !prev)}
+                    className={`ml-auto text-xs font-serif px-2 py-1 uppercase tracking-widest transition-colors border-b-1 border-transparent ${demoPro ? 'border-b-[#18181B] pb-1 text-[#18181B]' : demoTheme === 'dark' ? 'text-slate-400 hover:text-[#18181B]' : 'text-slate-400 hover:text-[#18181B]'}`}
+                  >Режим редактуры и типограф</button>
+              </div>
+              <div className={`relative p-6 sm:p-8 ${demoTheme === 'light' ? 'bg-[#ffffff]' : demoTheme === 'paper' ? 'bg-[#f1eee7]' : 'bg-[#18181B]'} ${demoTheme === 'light' || demoTheme === 'paper' ? 'border border-[#ded9cf] text-[#18181B]' : 'border border-[#343438] text-[#FAF9F6]'}`}
+              >
+                <h2 className="text-3xl leading-tight mb-6">Глава первая</h2>
+                <p className="mt-6 text-base leading-7" dangerouslySetInnerHTML={{ __html: demoPro
+                  ? 'Утро начиналось с тишины &mdash; на чистом, <span class="proofreading-repetition">чистом</span> листе осталось место для первой строки. &laquo;Я напишу книгу&raquo;, &mdash; подумал автор.'
+                  : 'Утро начиналось с тишины. На чистом листе осталось место для первой строки, и этого было достаточно.' }} />
+                {demoPro && (
+                  <p className="mt-4 text-[10px] uppercase tracking-[0.24em] text-[#77736c]">
+                    Подсветка повторов и бюрократизмов в режиме редактуры
+                  </p>
+                )}
+                <div className="mt-10 flex items-center justify-between border-t pt-4 text-xs">
+                  <span>{demoTheme === 'dark' ? 'Тёмная тема' : demoTheme === 'paper' ? 'Бумажная тема' : 'Светлая тема'}</span>
+                  <span>01</span>
+                </div>
               </div>
             </div>
           </div>
@@ -158,6 +183,49 @@ export function LandingPage({ onOpenEditor, onOpenLicense }: LandingPageProps) {
                   <p className="mt-4 text-sm leading-7 text-[#5d5a54]">{feature.description}</p>
                 </article>
               ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Comparison block */}
+        <section className="border-y border-[#e7e3da] bg-[#FAF9F6]">
+          <div className="mx-auto max-w-7xl px-6 py-20 lg:px-10 lg:py-24">
+            <p className="text-xs uppercase tracking-[0.24em] text-[#77736c]">Сравнение</p>
+            <h2 className="mt-5 max-w-2xl text-3xl leading-tight tracking-tight sm:text-4xl">
+              Почему авторы уходят из Word и Google Документов
+            </h2>
+            <p className="mt-4 max-w-2xl text-base leading-7 text-[#5d5a54]">
+              Обычные текстовые редакторы созданы для офисных документов. «Независимый писатель» — для книг и сценариев.
+            </p>
+            <div className="mt-12 grid gap-8 md:grid-cols-2 lg:grid-cols-4">
+              <article className="border border-[#ded9cf] p-6 sm:p-8">
+                <p className="mb-3 text-xs uppercase tracking-[0.24em] text-[#77736c]">01</p>
+                <h3 className="mt-0 mb-4 text-xl leading-tight">Чистый лист без отвлечений</h3>
+                <p className="text-sm leading-7 text-[#5d5a54]">
+                  Режим фокуса подсвечивает текущий абзац, а прокрутка печатной машинки держит строку в центре экрана. Никаких панелей, лент инструментов и лишних иконок.
+                </p>
+              </article>
+              <article className="border border-[#ded9cf] p-6 sm:p-8">
+                <p className="mb-3 text-xs uppercase tracking-[0.24em] text-[#77736c]">02</p>
+                <h3 className="mt-0 mb-4 text-xl leading-tight">Навигация по главам и авторские листы</h3>
+                <p className="text-sm leading-7 text-[#5d5a54]">
+                  Живое содержание по заголовкам и автоматический подсчёт авторских листов в реальном времени (1 а.л. = 40 000 знаков с пробелами).
+                </p>
+              </article>
+              <article className="border border-[#ded9cf] p-6 sm:p-8">
+                <p className="mb-3 text-xs uppercase tracking-[0.24em] text-[#77736c]">03</p>
+                <h3 className="mt-0 mb-4 text-xl leading-tight">Встроенный «Русский типограф»</h3>
+                <p className="text-sm leading-7 text-[#5d5a54]">
+                  Автоматическая замена кавычек-лапок на «ёлочки», дефисов на длинные тире, неразрывные пробелы — без сторонних сервисов.
+                </p>
+              </article>
+              <article className="border border-[#ded9cf] p-6 sm:p-8">
+                <p className="mb-3 text-xs uppercase tracking-[0.24em] text-[#77736c]">04</p>
+                <h3 className="mt-0 mb-4 text-xl leading-tight">Мгновенный экспорт книги</h3>
+                <p className="text-sm leading-7 text-[#5d5a54]">
+                  Готовая рукопись экспортируется в EPUB, FB2, Word (.docx) и PDF с сохранением кириллических шрифтов и структуры глав.
+                </p>
+              </article>
             </div>
           </div>
         </section>
@@ -239,17 +307,109 @@ export function LandingPage({ onOpenEditor, onOpenLicense }: LandingPageProps) {
             </article>
           </div>
         </section>
+
+        {/* FAQ block */}
+        <section className="border-y border-[#e7e3da] bg-[#f5f3ed]">
+          <div className="mx-auto max-w-7xl px-6 py-20 lg:px-10 lg:py-24">
+            <p className="text-xs uppercase tracking-[0.24em] text-[#77736c]">Перед покупкой</p>
+            <h2 className="mt-5 max-w-2xl text-3xl leading-tight tracking-tight sm:text-4xl">
+              Частые вопросы
+            </h2>
+            <div className="mt-12 space-y-3">
+              <details className="border border-[#ded9cf]">
+                <summary className="cursor-pointer list-none py-4 text-sm font-medium text-[#18181B] hover:text-[#343438] transition-colors">
+                  Где хранятся файлы в веб-версии и не пропадут ли они при очистке кэша браузера?
+                </summary>
+                <p className="pb-4 text-sm leading-7 text-[#5d5a54]">
+                  Черновики и история из 15 снимков хранятся локально в браузере (IndexedDB / LocalStorage). При агрессивной очистке данных сайта они могут удалиться. Для надёжности рекомендуем периодически сохранять рукопись в .md или .txt на диск, либо использовать десктопную версию для Windows.
+                </p>
+              </details>
+              <details className="border border-[#ded9cf]">
+                <summary className="cursor-pointer list-none py-4 text-sm font-medium text-[#18181B] hover:text-[#343438] transition-colors">
+                  На скольких устройствах можно активировать один ключ Pro?
+                </summary>
+                <p className="pb-4 text-sm leading-7 text-[#5d5a54]">
+                  Лицензионный ключ формата NP-XXXX-XXXX-XXXX привязывается к вашим личным устройствам и работает и в браузере, и в приложении для Windows. При смене компьютера или переустановке системы ключ можно деактивировать в настройках и перенести.
+                </p>
+              </details>
+              <details className="border border-[#ded9cf]">
+                <summary className="cursor-pointer list-none py-4 text-sm font-medium text-[#18181B] hover:text-[#343438] transition-colors">
+                  Будут ли бесплатными будущие обновления?
+                </summary>
+                <p className="pb-4 text-sm leading-7 text-[#5d5a54]">
+                  Да. Лицензия за 390 ₽ покупается один раз и навсегда. Все будущие обновления и новые инструменты внутри редактора достаются вам бесплатно, без подписок и доплат.
+                </p>
+              </details>
+              <details className="border border-[#ded9cf]">
+                <summary className="cursor-pointer list-none py-4 text-sm font-medium text-[#18181B] hover:text-[#343438] transition-colors">
+                  Как быстро приходит ключ после оплаты на Boosty?
+                </summary>
+                <p className="pb-4 text-sm leading-7 text-[#5d5a54]">
+                  После разовой оплаты поста на Boosty напишите автору в личные сообщения на площадке — персональный ключ отправляется сразу в ответном сообщении.
+                </p>
+              </details>
+            </div>
+          </div>
+        </section>
       </main>
 
       <footer className="border-t border-[#e7e3da]">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-7 text-xs text-[#77736c] lg:px-10">
           <span>© 2026 Независимый писатель · независимыйписатель.рф</span>
           <span>v1.1.0</span>
+          <button
+            type="button"
+            onClick={openLicenseDialog}
+            className="text-[#18181B] underline decoration-[#77736c] underline-offset-2 hover:opacity-60"
+          >
+            Условия использования и лицензия
+          </button>
+          <a
+            href="https://boosty.to/nezavisimypisatel"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[#18181B] underline decoration-[#77736c] underline-offset-2 hover:opacity-60"
+          >
+            Поддержка и вопросы по ключам
+          </a>
           <a href="#editor" onClick={onOpenEditor} className="text-[#18181B] hover:opacity-60">
             Открыть редактор
           </a>
         </div>
       </footer>
+
+      {licenseDialogOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#18181B]/35 px-5 py-8"
+          onClick={() => setLicenseDialogOpen(false)}
+        >
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="license-dialog-title"
+            className="w-full max-w-md border border-[#ded9cf] bg-[#FAF9F6] p-7 text-[#18181B] shadow-xl sm:p-9"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <p className="text-xs uppercase tracking-[0.2em] text-[#77736c]">Лицензия и условия использования</p>
+            <h2 id="license-dialog-title" className="mt-4 text-2xl">Условия использования и лицензия</h2>
+            <div className="mt-6 space-y-4 text-sm leading-7 text-[#5d5a54]">
+              <p><strong>Бессрочное личное использование.</strong> Лицензионный ключ предоставляет право на использование редактора «Независимый писатель» в Pro-режиме на ваших личных устройствах без ограничения по сроку.</p>
+              <p><strong>Локальное хранение данных.</strong> Все ваши тексты хранятся исключительно на вашем устройстве. Редактор не отправляет рукописи на сторонние серверы.</p>
+              <p><strong>Активация и деактивация ключа.</strong> Ключ формата NP-XXXX-XXXX-XXXX активируется в настройках редактора. При смене компьютера ключ можно деактивировать и перенести на новое устройство.</p>
+              <p><strong>Возврат средств.</strong> В связи с цифровым характером товара (лицензионный ключ) возврат возможен только в случае технической невозможности активации ключа.</p>
+            </div>
+            <div className="mt-7 flex flex-wrap gap-4">
+              <button
+                type="button"
+                onClick={() => setLicenseDialogOpen(false)}
+                className="bg-[#18181B] px-5 py-3 text-sm text-[#FAF9F6] transition-colors hover:bg-[#343438]"
+              >
+                Понятно
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
 
       {purchaseDialogOpen && (
         <div

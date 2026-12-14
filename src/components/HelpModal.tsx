@@ -46,61 +46,72 @@ export function HelpModal({ isOpen, onClose, theme }: HelpModalProps) {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center" onClick={onClose}>
-      <div className="fixed inset-0 bg-black/30 backdrop-blur-sm" onClick={(e) => e.stopPropagation()} />
-      <div className={`relative z-50 w-full max-w-lg p-6 flex flex-col gap-4 transition-all duration-300 ${panelBg}`} onClick={(e) => e.stopPropagation()}>
-        <h2 className={`text-lg font-serif font-bold mb-2 ${strong}`}>Справка и часто задаваемые вопросы</h2>
-        <section>
-          <h3 className={`font-serif font-semibold mb-1 ${strong}`}>Почему авторы выбирают «Независимый писатель»</h3>
-          <table className="w-full text-sm font-serif border-collapse mb-4">
-            <thead>
-              <tr className={`border-b ${isDark ? 'border-slate-700' : 'border-slate-200'}`}>
-                <th className={`text-left pb-1 ${muted}`}>Критерий</th>
-                <th className={`text-left pb-1 ${muted}`}>Word / Google Документы</th>
-                <th className={`text-left pb-1 ${muted}`}>Scrivener / iA Writer</th>
-                <th className={`text-left pb-1 ${strong}`}>Независимый писатель</th>
-              </tr>
-            </thead>
-            <tbody>
-              {COMPARISON_ROWS.map((row, i) => (
-                <tr key={i} className={`border-b ${isDark ? 'border-slate-800/50' : 'border-slate-100/50'}`}>
-                  <td className={`py-1 font-bold ${strong}`}>{row.criterion}</td>
-                  <td className={`py-1 ${itemText}`}>{row.word}</td>
-                  <td className={`py-1 ${itemText}`}>{row.scrivener}</td>
-                  <td className={`py-1 ${strong}`}>{row.np}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </section>
-
-        <section>
-          <h3 className={`font-serif font-semibold mb-1 ${strong}`}>Руководство автора</h3>
-          {GUIDE_SECTIONS.map((s, i) => (
-            <div key={i} className="mb-3">
-              <h4 className={`font-serif font-medium mb-0.5 ${strong}`}>{s.title}</h4>
-              <p className={`text-xs font-serif leading-relaxed ${muted}`}>{s.text}</p>
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50" onClick={onClose}>
+      <div
+        className={`relative z-50 w-full max-w-4xl max-h-[85vh] flex flex-col rounded-xl shadow-xl overflow-hidden ${panelBg}`}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <header className={`shrink-0 flex items-center justify-between px-6 py-4 border-b ${isDark ? 'border-slate-700' : 'border-slate-200'}`}>
+          <h2 className={`text-lg font-serif font-bold ${strong}`}>Справка и частые вопросы</h2>
+          <button
+            type="button"
+            onClick={onClose}
+            className={`px-2 py-1 text-xs font-serif transition-colors ${itemText}`}
+          >
+            Закрыть
+          </button>
+        </header>
+        <div className="flex-1 overflow-y-auto px-6 py-5">
+          <section>
+            <h3 className={`font-serif font-semibold mb-2 ${strong}`}>Почему авторы выбирают «Независимый писатель»</h3>
+            <div className="overflow-x-auto">
+              <table className="table-fixed w-full border-collapse mb-4 text-sm font-serif">
+                <thead>
+                  <tr className={`border-b ${isDark ? 'border-slate-700' : 'border-slate-200'}`}>
+                    <th className={`w-[22%] text-left px-3 py-2.5 align-top border-r ${muted}`}>Критерий</th>
+                    <th className={`w-[24%] text-left px-3 py-2.5 align-top border-r ${muted}`}>Word / Google Документы</th>
+                    <th className={`w-[26%] text-left px-3 py-2.5 align-top border-r ${muted}`}>Scrivener / iA Writer</th>
+                    <th className={`w-[28%] text-left px-3 py-2.5 align-top ${strong}`}>Независимый писатель</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {COMPARISON_ROWS.map((row, i) => (
+                    <tr key={i} className={`border-b ${isDark ? 'border-slate-800/50' : 'border-slate-100/50'}`}>
+                      <td className={`w-[22%] px-3 py-2.5 align-top text-left font-bold border-r ${strong}`}>{row.criterion}</td>
+                      <td className={`w-[24%] px-3 py-2.5 align-top text-left border-r ${itemText}`}>{row.word}</td>
+                      <td className={`w-[26%] px-3 py-2.5 align-top text-left border-r ${itemText}`}>{row.scrivener}</td>
+                      <td className={`w-[28%] px-3 py-2.5 align-top text-left ${strong} bg-slate-50/10 dark:bg-slate-800/30`}>{row.np}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
-          ))}
-        </section>
+          </section>
 
-        <section>
-          <h3 className={`font-serif font-semibold mb-1 ${strong}`}>Частые вопросы</h3>
-          {FAQ_ITEMS.map((item, i) => (
-            <details key={i} className={`mb-2 border-b ${isDark ? 'border-slate-700/50' : 'border-slate-200/50'}`}>
-              <summary className={`cursor-pointer list-none font-serif text-sm font-medium ${strong}`}>{item.q}</summary>
-              <p className={`text-xs font-serif leading-relaxed mt-1 ${muted}`}>{item.a}</p>
-            </details>
-          ))}
-        </section>
+          <section className="mt-6">
+            <h3 className={`font-serif font-semibold mb-2 ${strong}`}>Руководство автора</h3>
+            <div className="space-y-3">
+              {GUIDE_SECTIONS.map((s, i) => (
+                <div key={i} className={`border-b ${isDark ? 'border-slate-700/40' : 'border-slate-200/50'} pb-2 mb-3 last:border-0 last:mb-0`}>
+                  <h4 className={`font-serif font-medium mb-1 ${strong}`}>{s.title}</h4>
+                  <p className={`text-sm font-serif leading-relaxed ${strong}`}>{s.text}</p>
+                </div>
+              ))}
+            </div>
+          </section>
 
-        <button
-          type="button"
-          onClick={onClose}
-          className={`text-left px-2 py-1 text-xs font-serif transition-colors ${isDark ? 'text-slate-400 hover:text-slate-300' : 'text-slate-400 hover:text-slate-600'}`}
-        >
-          Закрыть
-        </button>
+          <section className="mt-6">
+            <h3 className={`font-serif font-semibold mb-2 ${strong}`}>Частые вопросы</h3>
+            <div className="space-y-2">
+              {FAQ_ITEMS.map((item, i) => (
+                <details key={i} className={`border-b ${isDark ? 'border-slate-700/40' : 'border-slate-200/50'} pb-2 mb-3 last:border-0 last:mb-0`}>
+                  <summary className={`cursor-pointer list-none font-serif text-sm font-medium ${strong}`}>{item.q}</summary>
+                  <p className={`text-sm font-serif leading-relaxed mt-1 ${strong}`}>{item.a}</p>
+                </details>
+              ))}
+            </div>
+          </section>
+        </div>
       </div>
     </div>
   );
